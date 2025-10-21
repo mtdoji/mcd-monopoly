@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>McDonald's Monopoly Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            background: #000;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            max-width: 1920px;
+            max-height: 1080px;
+        }
+        .topbar {
+            background: rgb(16 18 24 / 0.8);
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .hint {
+            background: rgb(16 18 24 / 0.8);
+            padding: 8px 12px;
+            text-align: center;
+            color: #999;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        #gameCanvas {
+            display: block;
+            max-width: 1920px;
+            max-height: 1080px;
+        }
+    </style>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <span style="color: #fff; font-family: monospace;">McDonald's Monopoly Simulator</span>
+            <span id="timeDisplay" style="color: #fff; font-family: monospace;"></span>
+        </div>
+        <canvas id="gameCanvas" width="1200" height="700"></canvas>
+        <div class="hint">Order meals during breakfast (7-11am), lunch (12-3pm), or dinner (6-9pm) to collect Monopoly pieces!</div>
+    </div>
+
+    <!-- Scripts loaded in dependency order -->
+    <script src="src/utils/time.js"></script>
+    <script src="src/core/storage.js"></script>
+    <script src="src/game/cards.js"></script>
+    <script src="src/game/prizes.js"></script>
+    <script src="src/game/meals.js"></script>
+    <script src="src/ui/interface.js"></script>
+    <script src="src/game/main.js"></script>
+</body>
+</html>

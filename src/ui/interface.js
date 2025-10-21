@@ -95,17 +95,89 @@ window.UIManager = class UIManager {
     });
   }
 
+  getPropertySetColor(setKey, completed, claimed) {
+    const colors = {
+      brown: claimed ? '#D2691E' : (completed ? '#CD853F' : '#8B4513'),
+      lightBlue: claimed ? '#87CEEB' : (completed ? '#ADD8E6' : '#4682B4'),
+      pink: claimed ? '#FFB6C1' : (completed ? '#FFC0CB' : '#FF69B4'),
+      orange: claimed ? '#FFA500' : (completed ? '#FFB347' : '#FF8C00'),
+      red: claimed ? '#DC143C' : (completed ? '#FF6B6B' : '#B22222'),
+      yellow: claimed ? '#FFD700' : (completed ? '#FFEB3B' : '#DAA520'),
+      green: claimed ? '#32CD32' : (completed ? '#90EE90' : '#228B22'),
+      darkBlue: claimed ? '#4169E1' : (completed ? '#6495ED' : '#000080'),
+      railroads: claimed ? '#A9A9A9' : (completed ? '#D3D3D3' : '#696969'),
+      utilities: claimed ? '#F0E68C' : (completed ? '#FFFACD' : '#BDB76B')
+    };
+    return colors[setKey] || '#fff';
+  }
+
+  getTextColor(setKey) {
+    const darkText = ['brown', 'darkBlue', 'green', 'red'];
+    return darkText.includes(setKey) ? '#fff' : '#000';
+  }
+
   drawPropertySetsProgress(gameState) {
-    const startY = 380;
-    this.ctx.fillStyle = '#fff';
-    this.ctx.font = 'bold 20px Arial';
-    this.ctx.textAlign = 'left';
-    this.ctx.fillText('Property Sets Progress:', 50, startY);
+    const boardX = 50;
+    const boardY = 350;
+    const boardWidth = this.canvas.width - 100;
+    const boardHeight = 320;
     
-    let y = startY + 40;
-    const sets = Object.entries(window.cardManager.propertySets);
+    // Draw board background
+    this.ctx.fillStyle = '#F5DEB3';
+    this.ctx.fillRect(boardX, boardY, boardWidth, boardHeight);
     
-    sets.forEach(([setKey, setInfo]) => {
+    // Draw board border
+    this.ctx.strokeStyle = '#8B4513';
+    this.ctx.lineWidth = 4;
+    this.ctx.strokeRect(boardX, boardY, boardWidth, boardHeight);
+    
+    // Draw title
+    this.ctx.fillStyle = '#8B4513';
+    this.ctx.font = 'bold 18px Arial';
+    this.ctx.textAlign = 'center';
+    this.ctx.fillText('MONOPOLY PROPERTY SETS', this.canvas.width / 2, boardY - 10);
+    
+    // Layout properties in Monopoly board style
+    const setLayout = [
+      // Top row
+      { key: 'brown', x: boardX + 20, y: boardY + 20, w: 140, h: 60 },
+      { key: 'lightBlue', x: boardX + 180, y: boardY + 20, w: 200, h: 60 },
+      { key: 'pink', x: boardX + 400, y: boardY + 20, w: 200, h: 60 },
+      { key: 'orange', x: boardX + 620, y: boardY + 20, w: 200, h: 60 },
+      { key: 'red', x: boardX + 840, y: boardY + 20, w: 140, h: 60 },
+      
+      // Bottom row
+      { key: 'yellow', x: boardX + 20, y: boardY + 240, w: 200, h: 60 },
+      { key: 'green', x: boardX + 240, y: boardY + 240, w: 200, h: 60 },
+      { key: 'darkBlue', x: boardX + 460, y: boardY + 240, w: 140, h: 60 },
+      { key: 'railroads', x: boardX + 620, y: boardY + 240, w: 180, h: 60 },
+      { key: 'utilities', x: boardX + 820, y: boardY + 240, w: 160, h: 60 }
+    ];
+    
+    // Draw center area for game info
+    this.ctx.fillStyle = '#FFF8DC';
+    this.ctx.fillRect(boardX + 150, boardY + 100, boardWidth - 300, 120);
+    this.ctx.strokeStyle = '#8B4513';
+    this.ctx.lineWidth = 2;
+    this.ctx.strokeRect(boardX + 150, boardY + 100, boardWidth - 300, 120);
+    
+    // Draw "MONOPOLY" text in center
+    this.ctx.fillStyle = '#DA291C';
+    this.ctx.font = 'bold 24px Arial';
+    this.ctx.textAlign = 'center';
+    this.ctx.fillText('MONOPOLY', this.canvas.width / 2, boardY + 135);
+    
+    // Draw stats in center
+    const completedSets = window.cardManager.checkForCompletedSets(gameState.cards);
+    this.ctx.fillStyle = '#000';
+    this.ctx.font = '14px Arial';
+    this.ctx.fillText(`Sets Completed: ${completedSets.length}/10`, this.canvas.width / 2, boardY + 160);
+    this.ctx.fillText(`Total Prizes: $${gameState.totalPrizeValue}`, this.canvas.width / 2, boardY + 180);
+    
+    // Draw property sets
+    setLayout.forEach(layout => {
+      const setKey = layout.key;
+      const setInfo = window.cardManager.propertySets[setKey];
       const ownedCards = gameState.cards.filter(card => 
         card.type === 'property' && card.setName === setKey
       );
@@ -113,45 +185,70 @@ window.UIManager = class UIManager {
       const completed = window.cardManager.checkForCompletedSets(gameState.cards).includes(setKey);
       const claimed = window.prizeManager.hasClaimedPrize(setKey);
       
-      // Set background
-      this.ctx.fillStyle = completed && !claimed ? 'rgba(144, 238, 144, 0.3)' : 'rgba(255, 255, 255, 0.1)';
-      this.ctx.fillRect(50, y - 20, this.canvas.width - 100, 60);
+      // Draw property set rectangle
+      this.ctx.fillStyle = this.getPropertySetColor(setKey, completed, claimed);
+      this.ctx.fillRect(layout.x, layout.y, layout.w, layout.h);
       
-      // Set border
-      this.ctx.strokeStyle = claimed ? '#32CD32' : '#000';
+      // Draw border
+      this.ctx.strokeStyle = claimed ? '#FFD700' : '#000';
       this.ctx.lineWidth = claimed ? 3 : 1;
-      this.ctx.strokeRect(50, y - 20, this.canvas.width - 100, 60);
+      this.ctx.strokeRect(layout.x, layout.y, layout.w, layout.h);
       
-      // Set name
-      this.ctx.fillStyle = claimed ? '#32CD32' : '#fff';
-      this.ctx.font = 'bold 16px Arial';
-      this.ctx.fillText(`${setInfo.name}: ${ownedCards.length}/${setInfo.properties.length}`, 60, y);
+      // Draw set name
+      this.ctx.fillStyle = this.getTextColor(setKey);
+      this.ctx.font = 'bold 12px Arial';
+      this.ctx.textAlign = 'left';
+      this.ctx.fillText(setInfo.name, layout.x + 5, layout.y + 15);
       
-      // Properties
-      this.ctx.font = '14px Arial';
-      let propX = 60;
-      setInfo.properties.forEach(prop => {
+      // Draw properties as small squares
+      const propSize = 12;
+      const propSpacing = 2;
+      const totalPropWidth = setInfo.properties.length * (propSize + propSpacing) - propSpacing;
+      const startX = layout.x + (layout.w - totalPropWidth) / 2;
+      
+      setInfo.properties.forEach((prop, index) => {
         const hasCard = ownedCards.some(card => card.propertyName === prop);
         const isRare = prop === setInfo.rare;
         
-        this.ctx.fillStyle = hasCard ? (isRare ? '#FFD700' : '#fff') : '#666';
-        this.ctx.fillText(prop, propX, y + 20);
-        propX += 150;
+        const propX = startX + index * (propSize + propSpacing);
+        const propY = layout.y + 25;
+        
+        // Draw property square
+        if (hasCard) {
+          this.ctx.fillStyle = isRare ? '#FFD700' : '#fff';
+        } else {
+          this.ctx.fillStyle = '#666';
+        }
+        this.ctx.fillRect(propX, propY, propSize, propSize);
+        
+        // Draw border for rare pieces
+        if (isRare) {
+          this.ctx.strokeStyle = '#FF6B35';
+          this.ctx.lineWidth = 2;
+          this.ctx.strokeRect(propX, propY, propSize, propSize);
+        } else {
+          this.ctx.strokeStyle = '#000';
+          this.ctx.lineWidth = 1;
+          this.ctx.strokeRect(propX, propY, propSize, propSize);
+        }
       });
       
-      // Prize info
-      if (completed && !claimed) {
-        const prize = window.prizeManager.getPrizeForSet(setKey);
-        this.ctx.fillStyle = '#00ff00';
-        this.ctx.font = 'bold 14px Arial';
-        this.ctx.fillText(`🎁 Prize Available: ${prize.name}`, 600, y);
-      } else if (claimed) {
-        this.ctx.fillStyle = '#32CD32';
-        this.ctx.font = 'bold 14px Arial';
-        this.ctx.fillText('✅ Prize Claimed', 600, y);
-      }
+      // Draw progress indicator
+      this.ctx.fillStyle = this.getTextColor(setKey);
+      this.ctx.font = '10px Arial';
+      this.ctx.textAlign = 'center';
+      this.ctx.fillText(`${ownedCards.length}/${setInfo.properties.length}`, layout.x + layout.w/2, layout.y + 50);
       
-      y += 70;
+      // Draw prize indicator
+      if (completed && !claimed) {
+        this.ctx.fillStyle = '#00ff00';
+        this.ctx.font = 'bold 10px Arial';
+        this.ctx.fillText('🎁 PRIZE!', layout.x + layout.w/2, layout.y + 58);
+      } else if (claimed) {
+        this.ctx.fillStyle = '#FFD700';
+        this.ctx.font = 'bold 10px Arial';
+        this.ctx.fillText('✅ CLAIMED', layout.x + layout.w/2, layout.y + 58);
+      }
     });
   }
 
